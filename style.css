@@ -62,6 +62,7 @@ td label { display: grid; place-items: center; min-height: 52px; cursor: pointer
 input[type=checkbox] { min-width: 26px; min-height: 26px; margin: 0; accent-color: #007b68; cursor: pointer; }
 .table-success { background: #dcf5ea; }
 .rest-row { color: #526875; font-style: italic; }
+footer:empty { display: none; }
 footer { margin-top: 1rem; }
 dialog { width: min(26rem, 95%); padding: 1.25rem; border: 0; border-radius: 1rem; color: inherit; }
 dialog::backdrop { background: #10273199; }

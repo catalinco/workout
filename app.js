@@ -251,7 +251,7 @@ init().catch(showError);
 if ('serviceWorker' in window.navigator) {
   const connection = el('connection');
   const status = () => {
-    connection.textContent = navigator.onLine ? 'Available offline' : 'Offline · Using saved workouts';
+    connection.textContent = navigator.onLine ? '' : 'Offline · Using saved workouts';
   };
   navigator.serviceWorker.register('./sw.js', {updateViaCache: 'none'})
     .then(() => navigator.serviceWorker.ready)
