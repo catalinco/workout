@@ -26,9 +26,9 @@ Monday - Squat,Cable Crunch,3,2,15,
 Tuesday - Bench,Bench Press,1,3,5,Leave 3 reps in reserve
 Tuesday - Bench,Bench Press,2,3,6,Same weight if you can leave 2 reps in reserve
 Tuesday - Bench,Bench Press,3,4,5,Leave 1–2 reps in reserve
-Tuesday - Bench,Chest-Supported Row,1,3,8,
-Tuesday - Bench,Chest-Supported Row,2,3,10,
-Tuesday - Bench,Chest-Supported Row,3,4,8,
+Tuesday - Bench,Single-Arm DB Row,1,3,8,Per arm. Brace on bench and pull to lower ribs.
+Tuesday - Bench,Single-Arm DB Row,2,3,10,Per arm. Brace on bench and pull to lower ribs.
+Tuesday - Bench,Single-Arm DB Row,3,4,8,Per arm. Brace on bench and pull to lower ribs.
 Tuesday - Bench,Low Incline DB Press,1,3,8,
 Tuesday - Bench,Low Incline DB Press,2,3,9,
 Tuesday - Bench,Low Incline DB Press,3,3,10,
@@ -41,9 +41,9 @@ Tuesday - Bench,Leg Curl,3,2,12,Light. Leave 3 reps in reserve
 Tuesday - Bench,Reverse Fly,1,2,12,
 Tuesday - Bench,Reverse Fly,2,2,14,
 Tuesday - Bench,Reverse Fly,3,2,15,
-Tuesday - Bench,Barbell Curl,1,2,10,
-Tuesday - Bench,Barbell Curl,2,2,11,
-Tuesday - Bench,Barbell Curl,3,2,12,
+Tuesday - Bench,Standing DB Curl,1,2,10,Per arm. Turn palms up as you curl.
+Tuesday - Bench,Standing DB Curl,2,2,11,Per arm. Turn palms up as you curl.
+Tuesday - Bench,Standing DB Curl,3,2,12,Per arm. Turn palms up as you curl.
 Tuesday - Bench,Triceps Pushdown,1,2,10,
 Tuesday - Bench,Triceps Pushdown,2,2,11,
 Tuesday - Bench,Triceps Pushdown,3,2,12,
@@ -77,9 +77,9 @@ Friday - OHP,Pull-Ups,3,4,5,Use assistance if needed
 Friday - OHP,Incline Bench Press,1,3,8,Moderate
 Friday - OHP,Incline Bench Press,2,3,9,Moderate
 Friday - OHP,Incline Bench Press,3,3,10,Moderate
-Friday - OHP,Machine Row,1,3,8,
-Friday - OHP,Machine Row,2,3,9,
-Friday - OHP,Machine Row,3,3,10,
+Friday - OHP,Chest-Supported DB Row,1,3,8,Neutral grip. Tuck elbows and pull toward hips.
+Friday - OHP,Chest-Supported DB Row,2,3,9,Neutral grip. Tuck elbows and pull toward hips.
+Friday - OHP,Chest-Supported DB Row,3,3,10,Neutral grip. Tuck elbows and pull toward hips.
 Friday - OHP,Step-Ups,1,2,8,"Light, each leg"
 Friday - OHP,Step-Ups,2,2,9,"Light, each leg"
 Friday - OHP,Step-Ups,3,2,10,"Light, each leg"
