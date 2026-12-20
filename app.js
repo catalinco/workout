@@ -1,6 +1,6 @@
 let program;
 let programs = [];
-let currentFile = localStorage.getItem('programFile') || '';
+let currentFile = (localStorage.getItem('programFile') || '').replace(/\.json$/, '.csv');
 const legacyFile = currentFile;
 const legacyWeek = +(localStorage.getItem('week') || 0);
 let legacyWeekAvailable = true;
@@ -19,7 +19,7 @@ function calendarWeekStart(date = new Date()) {
 }
 
 function maxWeeks() {
-  return program?.days[0]?.exercises[0]?.weeks.length || 6;
+  return program.weekCount;
 }
 
 function restoreWeek() {
@@ -45,19 +45,91 @@ function syncWeek() {
   localStorage.setItem(`${currentFile}-progress`, JSON.stringify({ week, weekAnchor }));
 }
 
-fetch('programs.json?v=' + Date.now())
-  .then(r => r.json())
+function parseCSV(text) {
+  const rows = [];
+  let row = [], field = '', quoted = false;
+  text = text.replace(/^\uFEFF/, '') + '\n';
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (c === '"') {
+      if (quoted && text[i + 1] === '"') {
+        field += '"';
+        i++;
+      } else quoted = !quoted;
+    } else if (!quoted && (c === ',' || c === '\n')) {
+      row.push(field.trim());
+      field = '';
+      if (c === '\n') {
+        if (row.some(Boolean)) rows.push(row);
+        row = [];
+      }
+    } else field += c;
+  }
+  if (quoted || rows.length < 2) throw Error('Invalid or empty CSV');
+  const headers = rows.shift();
+  return rows.map(values => {
+    if (values.length !== headers.length) throw Error('Incorrect CSV column count');
+    return Object.fromEntries(headers.map((key, i) => [key, values[i]]));
+  });
+}
+
+async function fetchCSV(file) {
+  const response = await fetch(file + '?v=' + Date.now());
+  if (!response.ok) throw Error('Could not load ' + file);
+  return parseCSV(await response.text());
+}
+
+function buildProgram(rows) {
+  const days = new Map();
+  let weekCount = 0;
+  for (const {day, exercise, week, sets, reps, notes} of rows) {
+    if (!day || !exercise || !/^[1-9]\d*$/.test(week) || !sets || !reps)
+      throw Error('Invalid workout row');
+    if (!days.has(day)) days.set(day, {name: day, weeks: new Map()});
+    const weeks = days.get(day).weeks;
+    const index = Number(week) - 1;
+    if (!weeks.has(index)) weeks.set(index, []);
+    weeks.get(index).push({name: exercise, sets, reps, notes});
+    weekCount = Math.max(weekCount, index + 1);
+  }
+  for (const {weeks} of days.values()) {
+    if (weeks.size !== weekCount) throw Error('Missing workout week');
+  }
+  return {days: [...days.values()], weekCount};
+}
+
+function escapeHTML(value) {
+  return value.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
+}
+
+function showError(error) {
+  document.getElementById('loadError').textContent = error.message;
+}
+
+function migrateProgress(file) {
+  const oldPrefix = file.replace(/\.csv$/, '.json-');
+  for (const key of Object.keys(localStorage)) {
+    if (!key.startsWith(oldPrefix)) continue;
+    const target = file + '-' + key.slice(oldPrefix.length);
+    if (localStorage.getItem(target) === null) localStorage.setItem(target, localStorage.getItem(key));
+    localStorage.removeItem(key);
+  }
+}
+
+fetchCSV('programs.csv')
   .then(list => {
+    if (list.some(p => !p.file?.endsWith('.csv') || !p.name)) throw Error('Invalid program list');
     programs = list;
-    if (!currentFile || !list.find(p => p.file === currentFile)) currentFile = list[0].file;
+    programs.forEach(p => migrateProgress(p.file));
+    if (!list.some(p => p.file === currentFile)) currentFile = list[0].file;
     pendingFile = currentFile;
     renderProgramList();
     loadProgram(currentFile);
-  });
+  }).catch(showError);
 
 function renderProgramList() {
-  document.getElementById('programList').innerHTML = programs.map(p =>
-    `<button class="list-group-item list-group-item-action ${p.file === pendingFile ? 'list-group-item-dark' : ''}" onclick="selectProgram('${p.file}')">${p.name}</button>`
+  document.getElementById('programList').innerHTML = programs.map((p, index) =>
+    `<button class="list-group-item list-group-item-action ${p.file === pendingFile ? 'list-group-item-dark' : ''}" onclick="selectProgram(programs[${index}].file)">${escapeHTML(p.name)}</button>`
   ).join('');
 }
 
@@ -72,15 +144,16 @@ function confirmProgram() {
 }
 
 function loadProgram(file) {
-  fetch(file + '?v=' + Date.now())
-    .then(r => r.json())
+  fetchCSV(file)
+    .then(buildProgram)
     .then(data => {
+      document.getElementById('loadError').textContent = '';
       currentFile = file;
       localStorage.setItem('programFile', file);
       program = data;
       restoreWeek();
       render();
-    });
+    }).catch(showError);
 }
 
 document.getElementById('settingsModal').addEventListener('show.bs.modal', () => { pendingFile = currentFile; renderProgramList(); });
@@ -125,14 +198,14 @@ function render() {
   document.getElementById('dayNext').disabled = day === maxDays - 1;
 
   // Exercises
-  const exercises = program.days[day].exercises;
+  const exercises = program.days[day].weeks.get(week);
   const rows = exercises.map((e, i) => {
-    const val = e.weeks[week];
-    if (val === '-') return `<tr class="rest-row"><td>${e.name}</td><td colspan="2">Rest</td><td></td></tr>`;
-    const [s, r] = val.split('x');
+    const name = escapeHTML(e.name) + (e.notes ? '<small class="d-block text-muted">' + escapeHTML(e.notes) + '</small>' : '');
+    if (e.sets === '-') return `<tr class="rest-row"><td>${name}</td><td colspan="2">Rest</td><td></td></tr>`;
+    const s = escapeHTML(e.sets), r = escapeHTML(e.reps);
     const key = `${currentFile}-${day}-${week}-${i}`;
     const checked = localStorage.getItem(key) === '1';
-    return `<tr class="${checked ? 'table-success' : ''}"><td>${e.name}</td><td>${s}</td><td>${r}</td><td><input type="checkbox" class="form-check-input" ${checked ? 'checked' : ''} onchange="toggle(${i}, this.checked)"></td></tr>`;
+    return `<tr class="${checked ? 'table-success' : ''}"><td>${name}</td><td>${s}</td><td>${r}</td><td><input type="checkbox" class="form-check-input" ${checked ? 'checked' : ''} onchange="toggle(${i}, this.checked)"></td></tr>`;
   }).join('');
   document.getElementById('exercises').innerHTML = rows;
 }
