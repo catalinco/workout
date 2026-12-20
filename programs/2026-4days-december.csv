@@ -14,9 +14,9 @@ Monday - Squat,Bulgarian Split Squat,3,2,10,Each leg
 Monday - Squat,Barbell Row,1,2,8,Moderate. Leave 3 reps in reserve.
 Monday - Squat,Barbell Row,2,2,9,Moderate. Leave 3 reps in reserve.
 Monday - Squat,Barbell Row,3,2,10,Moderate. Leave 3 reps in reserve.
-Monday - Squat,Cable Fly,1,2,12,Light. Save 3 reps for tomorrow’s bench
-Monday - Squat,Cable Fly,2,2,13,Light. Save 3 reps for tomorrow’s bench
-Monday - Squat,Cable Fly,3,2,15,Light. Save 3 reps for tomorrow’s bench
+Monday - Squat,Standing Calf Raise,1,3,12,
+Monday - Squat,Standing Calf Raise,2,3,15,
+Monday - Squat,Standing Calf Raise,3,3,15,
 Monday - Squat,Lateral Raise,1,2,12,
 Monday - Squat,Lateral Raise,2,2,14,
 Monday - Squat,Lateral Raise,3,2,15,
@@ -29,9 +29,9 @@ Tuesday - Bench,Bench Press,3,4,5,Leave 1–2 reps in reserve
 Tuesday - Bench,Single-Arm DB Row,1,3,8,Per arm. Brace on bench and pull to lower ribs.
 Tuesday - Bench,Single-Arm DB Row,2,3,9,Per arm. Brace on bench and pull to lower ribs.
 Tuesday - Bench,Single-Arm DB Row,3,3,10,Per arm. Brace on bench and pull to lower ribs.
-Tuesday - Bench,Low Incline DB Press,1,3,8,
-Tuesday - Bench,Low Incline DB Press,2,3,9,
-Tuesday - Bench,Low Incline DB Press,3,3,10,
+Tuesday - Bench,Horizontal Cable Fly,1,3,12,
+Tuesday - Bench,Horizontal Cable Fly,2,3,14,
+Tuesday - Bench,Horizontal Cable Fly,3,3,15,
 Tuesday - Bench,Prayer Lat Pulldown,1,2,10,
 Tuesday - Bench,Prayer Lat Pulldown,2,2,12,
 Tuesday - Bench,Prayer Lat Pulldown,3,2,15,
@@ -59,9 +59,9 @@ Thursday - Deadlift,Volume Squat,3,2,10,Lighter than Monday. Leave 2 reps in res
 Thursday - Deadlift,Hip Thrust,1,3,10,
 Thursday - Deadlift,Hip Thrust,2,3,12,
 Thursday - Deadlift,Hip Thrust,3,4,10,
-Thursday - Deadlift,Incline DB Press,1,2,10,Light. Leave 3 reps in reserve
-Thursday - Deadlift,Incline DB Press,2,2,11,Light. Leave 3 reps in reserve
-Thursday - Deadlift,Incline DB Press,3,2,12,Light. Leave 3 reps in reserve
+Thursday - Deadlift,Low-to-High Cable Fly,1,2,12,Light. Leave 3 reps in reserve
+Thursday - Deadlift,Low-to-High Cable Fly,2,2,14,Light. Leave 3 reps in reserve
+Thursday - Deadlift,Low-to-High Cable Fly,3,2,15,Light. Leave 3 reps in reserve
 Thursday - Deadlift,Face Pull,1,2,12,Light
 Thursday - Deadlift,Face Pull,2,2,14,Light
 Thursday - Deadlift,Face Pull,3,2,15,Light
