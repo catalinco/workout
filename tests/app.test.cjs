@@ -3,12 +3,12 @@ const fs = require('node:fs');
 const vm = require('node:vm');
 const { test } = require('node:test');
 
-const source = fs.readFileSync(require('node:path').join(__dirname, '../app.js'), 'utf8');
+const source = ['csv.js', 'app.js'].map(file => fs.readFileSync(require('node:path').join(__dirname, '..', file), 'utf8')).join('\n');
 const file = 'programs/a.csv';
 const otherFile = 'programs/b.csv';
 const workout = ['day,exercise,week,sets,reps', ...Array.from({ length: 12 }, (_, i) => `Day 1,Squat,${i+1},3,5`)].join('\n');
 
-async function openApp(date, saved = {}) {
+async function openApp(date, saved = {}, workoutCSV = workout) {
   let now = date;
   const storage = { ...saved };
   Object.defineProperties(storage, {
@@ -25,13 +25,12 @@ async function openApp(date, saved = {}) {
     },
     localStorage: storage,
     fetch: async url => ({ ok: true, text: async () => url.startsWith('programs.csv')
-      ? `file,name\n${file},A\n${otherFile},B` : workout }),
+      ? `file,name\n${file},A\n${otherFile},B` : workoutCSV }),
     document: {
-      getElementById: id => elements[id] ||= { addEventListener() {} },
+      getElementById: id => elements[id] ||= { addEventListener() {}, close() {}, reportValidity: () => true },
       addEventListener: (event, callback) => { listeners[event] = callback; }
     },
-    window: { addEventListener: (event, callback) => { listeners[event] = callback; } },
-    bootstrap: { Modal: { getInstance: () => ({ hide() {} }) } },
+    window: { navigator: {}, addEventListener: (event, callback) => { listeners[event] = callback; } },
     setInterval: callback => { listeners.timer = callback; }
   });
   const settle = () => new Promise(resolve => setImmediate(resolve));
@@ -42,9 +41,28 @@ async function openApp(date, saved = {}) {
     run: code => vm.runInContext(code, context),
     setDate: value => { now = value; },
     load: async value => { context.loadProgram(value); await settle(); },
-    week: () => elements.weekText.textContent
+    week: () => elements.weekText.textContent.split(' / ')[0]
   };
 }
+
+test('December follows the four training days across New Year and allows manual browsing', async () => {
+  const csv = fs.readFileSync(require('node:path').join(__dirname, '../programs/2026-4days-december.csv'), 'utf8');
+  const app = await openApp('2026-12-21T12:00:00', {}, csv);
+  const sessions = [[0, 'Monday', 'Back Squat'], [1, 'Tuesday', 'Bench Press'],
+    [3, 'Thursday', 'Deadlift'], [4, 'Friday', 'Overhead Press']];
+  for (let week = 0; week < 3; week++) {
+    for (const [offset, weekday, lift] of sessions) {
+      app.setDate(new Date(2026, 11, 21 + week * 7 + offset, 12));
+      app.listeners.focus();
+      assert.equal(app.week(), `Week ${week + 1}`);
+      assert.ok(app.elements.dayText.textContent.startsWith(weekday));
+      assert.ok(app.elements.exercises.innerHTML.includes(lift));
+    }
+  }
+  app.run("change('day', -1)");
+  app.listeners.timer();
+  assert.equal(app.elements.dayText.textContent, 'Thursday - Deadlift');
+});
 
 test('remembers the selected week and migrates existing progress', async () => {
   const app = await openApp('2026-10-11T12:00:00', { programFile: file, week: '3' });
@@ -126,7 +144,7 @@ test('restores JSON-era selection, week and checkboxes', async () => {
   });
   assert.equal(app.storage.programFile, otherFile);
   assert.equal(app.week(), 'Week 3');
-  assert.match(app.elements.exercises.innerHTML, /table-success/);
+  assert.equal(app.elements['check-0'].checked, true);
 });
 
 test('loads every catalog entry and preserves quoted notes', async () => {
@@ -139,4 +157,61 @@ test('loads every catalog entry and preserves quoted notes', async () => {
     assert.ok(app.run('buildProgram')(rows).weekCount > 0);
   }
   assert.equal(app.run('parseCSV')('\uFEFFnotes\r\n"Lift, ""fast"""\r\n')[0].notes, 'Lift, "fast"');
+});
+
+test('start dates anchor Mondays, previews are temporary and clearing keeps the displayed week', async () => {
+  const app = await openApp('2026-12-27T18:00:00');
+  await app.run(`loadProgram('${file}', '2026-12-30')`);
+  assert.equal(app.week(), 'Week 1');
+  app.setDate('2026-12-28T12:00:00');
+  app.listeners.timer();
+  assert.equal(app.week(), 'Week 1');
+  app.setDate('2027-01-04T12:00:00');
+  app.listeners.focus();
+  assert.equal(app.elements.weekText.textContent, 'Week 2 / 12');
+  app.run("change('week', 1)");
+  assert.equal(app.week(), 'Week 3');
+  await app.load(otherFile);
+  assert.equal(app.week(), 'Week 1');
+  await app.load(file);
+  assert.equal(app.week(), 'Week 2');
+  app.run("change('week', 1)");
+  await app.run(`loadProgram('${file}', '')`);
+  await app.load(file);
+  assert.equal(app.week(), 'Week 3');
+  assert.equal(app.elements.schedule.textContent, '');
+});
+
+test('passive tabs pick up newer progress and never write stale checkmarks', async () => {
+  const app = await openApp('2026-12-21T12:00:00');
+  const key = file + '-progress';
+  const updated = JSON.stringify({week: 4, weekAnchor: app.run('calendarWeekStart()')});
+  app.storage[key] = updated;
+  app.run('toggle(0, true)');
+  assert.equal(app.week(), 'Week 5');
+  assert.equal(app.elements.dailyProgress.value, 0);
+  assert.equal(app.storage[file + '-0-4-0'], undefined);
+  app.listeners.focus();
+  assert.equal(app.storage[key], updated);
+  const check = file + '-0-4-0';
+  app.storage[check] = '1';
+  app.listeners.storage({ key: check });
+  assert.equal(app.elements.dailyProgress.value, 1);
+});
+
+test('daily progress excludes rest rows and all-rest sessions', async () => {
+  const app = await openApp('2026-12-21T12:00:00', {}, [
+    'day,exercise,week,sets,reps',
+    'Monday,Squat,1,3,5',
+    'Monday,Deadlift,1,-,-',
+    'Tuesday,Press,1,-,-'
+  ].join('\n'));
+  app.run('toggle(0, true)');
+  assert.equal(app.elements.completion.textContent, '1 / 1 complete');
+  app.run("change('day', 1)");
+  assert.equal(app.elements.completion.textContent, 'Rest day');
+  assert.equal(app.elements.dailyProgress.hidden, true);
+  app.run("change('day', -1)");
+  assert.equal(app.elements.dailyProgress.value, 1);
+  assert.equal(app.elements.dailyProgress.hidden, false);
 });

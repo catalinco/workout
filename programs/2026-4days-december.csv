@@ -1,0 +1,97 @@
+day,exercise,week,sets,reps,notes
+Monday - Squat,Back Extensions,1,2,10,Easy warm-up
+Monday - Squat,Back Extensions,2,2,10,Easy warm-up
+Monday - Squat,Back Extensions,3,2,10,Easy warm-up
+Monday - Squat,Back Squat,1,3,5,Leave 3 reps in reserve
+Monday - Squat,Back Squat,2,3,6,Same weight if you can leave 2 reps in reserve
+Monday - Squat,Back Squat,3,4,5,Leave 1–2 reps in reserve
+Monday - Squat,Romanian Deadlift,1,3,8,Keep 2 reps in reserve
+Monday - Squat,Romanian Deadlift,2,3,9,Keep 2 reps in reserve
+Monday - Squat,Romanian Deadlift,3,3,10,Keep 2 reps in reserve
+Monday - Squat,Bulgarian Split Squat,1,2,8,Each leg
+Monday - Squat,Bulgarian Split Squat,2,2,9,Each leg
+Monday - Squat,Bulgarian Split Squat,3,2,10,Each leg
+Monday - Squat,Seated Cable Row,1,3,10,Moderate
+Monday - Squat,Seated Cable Row,2,3,11,Moderate
+Monday - Squat,Seated Cable Row,3,3,12,Moderate
+Monday - Squat,Cable Fly,1,2,12,Light. Save 3 reps for tomorrow’s bench
+Monday - Squat,Cable Fly,2,2,13,Light. Save 3 reps for tomorrow’s bench
+Monday - Squat,Cable Fly,3,2,15,Light. Save 3 reps for tomorrow’s bench
+Monday - Squat,Lateral Raise,1,2,12,
+Monday - Squat,Lateral Raise,2,2,14,
+Monday - Squat,Lateral Raise,3,2,15,
+Monday - Squat,Cable Crunch,1,2,12,
+Monday - Squat,Cable Crunch,2,2,14,
+Monday - Squat,Cable Crunch,3,2,15,
+Tuesday - Bench,Bench Press,1,3,5,Leave 3 reps in reserve
+Tuesday - Bench,Bench Press,2,3,6,Same weight if you can leave 2 reps in reserve
+Tuesday - Bench,Bench Press,3,4,5,Leave 1–2 reps in reserve
+Tuesday - Bench,Chest-Supported Row,1,3,8,
+Tuesday - Bench,Chest-Supported Row,2,3,10,
+Tuesday - Bench,Chest-Supported Row,3,4,8,
+Tuesday - Bench,Low Incline DB Press,1,3,8,
+Tuesday - Bench,Low Incline DB Press,2,3,9,
+Tuesday - Bench,Low Incline DB Press,3,3,10,
+Tuesday - Bench,Prayer Lat Pulldown,1,2,10,
+Tuesday - Bench,Prayer Lat Pulldown,2,2,12,
+Tuesday - Bench,Prayer Lat Pulldown,3,2,15,
+Tuesday - Bench,Leg Curl,1,2,10,Light. Leave 3 reps in reserve
+Tuesday - Bench,Leg Curl,2,2,12,Light. Leave 3 reps in reserve
+Tuesday - Bench,Leg Curl,3,2,12,Light. Leave 3 reps in reserve
+Tuesday - Bench,Reverse Fly,1,2,12,
+Tuesday - Bench,Reverse Fly,2,2,14,
+Tuesday - Bench,Reverse Fly,3,2,15,
+Tuesday - Bench,Barbell Curl,1,2,10,
+Tuesday - Bench,Barbell Curl,2,2,11,
+Tuesday - Bench,Barbell Curl,3,2,12,
+Tuesday - Bench,Triceps Pushdown,1,2,10,
+Tuesday - Bench,Triceps Pushdown,2,2,11,
+Tuesday - Bench,Triceps Pushdown,3,2,12,
+Thursday - Deadlift,Back Extensions,1,2,10,Easy warm-up
+Thursday - Deadlift,Back Extensions,2,2,10,Easy warm-up
+Thursday - Deadlift,Back Extensions,3,2,10,Easy warm-up
+Thursday - Deadlift,Deadlift,1,3,5,Keep the same load and leave 2–3 reps in reserve
+Thursday - Deadlift,Deadlift,2,3,5,Keep the same load and leave 2–3 reps in reserve
+Thursday - Deadlift,Deadlift,3,3,5,Keep the same load and leave 2–3 reps in reserve
+Thursday - Deadlift,Volume Squat,1,3,8,Lighter than Monday. Leave 2 reps in reserve
+Thursday - Deadlift,Volume Squat,2,3,9,Lighter than Monday. Leave 2 reps in reserve
+Thursday - Deadlift,Volume Squat,3,3,10,Lighter than Monday. Leave 2 reps in reserve
+Thursday - Deadlift,Hip Thrust,1,3,10,
+Thursday - Deadlift,Hip Thrust,2,3,12,
+Thursday - Deadlift,Hip Thrust,3,4,10,
+Thursday - Deadlift,Incline DB Press,1,2,10,Light. Leave 3 reps in reserve
+Thursday - Deadlift,Incline DB Press,2,2,11,Light. Leave 3 reps in reserve
+Thursday - Deadlift,Incline DB Press,3,2,12,Light. Leave 3 reps in reserve
+Thursday - Deadlift,Face Pull,1,2,12,Light
+Thursday - Deadlift,Face Pull,2,2,14,Light
+Thursday - Deadlift,Face Pull,3,2,15,Light
+Thursday - Deadlift,Farmer’s Walk,1,3,30m,Stop before grip failure
+Thursday - Deadlift,Farmer’s Walk,2,3,35m,Stop before grip failure
+Thursday - Deadlift,Farmer’s Walk,3,3,40m,Stop before grip failure
+Friday - OHP,Overhead Press,1,3,5,Leave 3 reps in reserve
+Friday - OHP,Overhead Press,2,3,6,Same weight if you can leave 2 reps in reserve
+Friday - OHP,Overhead Press,3,4,5,Leave 1–2 reps in reserve
+Friday - OHP,Pull-Ups,1,3,5,Use assistance if needed
+Friday - OHP,Pull-Ups,2,3,6,Use assistance if needed
+Friday - OHP,Pull-Ups,3,4,5,Use assistance if needed
+Friday - OHP,Incline Bench Press,1,3,8,Moderate
+Friday - OHP,Incline Bench Press,2,3,9,Moderate
+Friday - OHP,Incline Bench Press,3,3,10,Moderate
+Friday - OHP,Machine Row,1,3,8,
+Friday - OHP,Machine Row,2,3,9,
+Friday - OHP,Machine Row,3,3,10,
+Friday - OHP,Step-Ups,1,2,8,"Light, each leg"
+Friday - OHP,Step-Ups,2,2,9,"Light, each leg"
+Friday - OHP,Step-Ups,3,2,10,"Light, each leg"
+Friday - OHP,Lateral Raise,1,2,12,
+Friday - OHP,Lateral Raise,2,2,14,
+Friday - OHP,Lateral Raise,3,2,15,
+Friday - OHP,Hammer Curl,1,2,10,
+Friday - OHP,Hammer Curl,2,2,11,
+Friday - OHP,Hammer Curl,3,2,12,
+Friday - OHP,Triceps Pushdown,1,2,10,
+Friday - OHP,Triceps Pushdown,2,2,11,
+Friday - OHP,Triceps Pushdown,3,2,12,
+Friday - OHP,Hanging Leg Raise,1,2,10,
+Friday - OHP,Hanging Leg Raise,2,2,11,
+Friday - OHP,Hanging Leg Raise,3,2,12,

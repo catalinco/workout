@@ -1,101 +1,60 @@
-let program;
-let programs = [];
+const el = id => document.getElementById(id);
+const weekdays = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 let currentFile = (localStorage.getItem('programFile') || '').replace(/\.json$/, '.csv');
-const legacyFile = currentFile;
-const legacyWeek = +(localStorage.getItem('week') || 0);
-let legacyWeekAvailable = true;
+let programs = [];
+let program;
+let pendingFile;
+let initialDate;
 let week = 0;
-let weekAnchor;
-const dayMap = {1: 0, 3: 1, 5: 2};
-const dow = new Date().getDay();
-let day = dow in dayMap ? dayMap[dow] : +(localStorage.getItem('day') || 0);
+let day = 0;
+let displayedDate;
+let displayedProgress;
+let startDate;
+let loadId = 0;
 
-let pendingFile = null;
-
-// Use local calendar dates, so daylight-saving changes do not shift the rollover.
+// Count local calendar days so DST changes don't shift the Monday rollover.
 function calendarWeekStart(date = new Date()) {
   const daysSinceMonday = (date.getDay() + 6) % 7;
   return Date.UTC(date.getFullYear(), date.getMonth(), date.getDate() - daysSinceMonday) / 86400000;
 }
 
-function maxWeeks() {
-  return program.weekCount;
-}
-
-function restoreWeek() {
-  let saved;
+function readProgress(file) {
   try {
-    saved = JSON.parse(localStorage.getItem(`${currentFile}-progress`));
+    return JSON.parse(localStorage.getItem(file + '-progress')) || {};
   } catch {
-    // Fall back to the current week if stored progress is damaged.
+    return {};
   }
-  week = Number.isInteger(saved?.week) && saved.week >= 0
-    ? saved.week
-    : legacyWeekAvailable && (!legacyFile || currentFile === legacyFile) && Number.isInteger(legacyWeek) && legacyWeek >= 0 ? legacyWeek : 0;
-  weekAnchor = Number.isInteger(saved?.weekAnchor) ? saved.weekAnchor : calendarWeekStart();
-  legacyWeekAvailable = false;
-  localStorage.removeItem('week');
 }
 
-function syncWeek() {
-  const today = calendarWeekStart();
-  const elapsed = Math.max(0, Math.floor((today - weekAnchor) / 7));
-  week = Math.max(0, Math.min(maxWeeks() - 1, week + elapsed));
-  if (elapsed > 0) weekAnchor = today;
-  localStorage.setItem(`${currentFile}-progress`, JSON.stringify({ week, weekAnchor }));
+function saveWeek(index, date = '') {
+  const progress = {week: index, weekAnchor: calendarWeekStart(), startDate: date};
+  localStorage.setItem(currentFile + '-progress', JSON.stringify(progress));
 }
 
-function parseCSV(text) {
-  const rows = [];
-  let row = [], field = '', quoted = false;
-  text = text.replace(/^\uFEFF/, '') + '\n';
-  for (let i = 0; i < text.length; i++) {
-    const c = text[i];
-    if (c === '"') {
-      if (quoted && text[i + 1] === '"') {
-        field += '"';
-        i++;
-      } else quoted = !quoted;
-    } else if (!quoted && (c === ',' || c === '\n')) {
-      row.push(field.trim());
-      field = '';
-      if (c === '\n') {
-        if (row.some(Boolean)) rows.push(row);
-        row = [];
-      }
-    } else field += c;
-  }
-  if (quoted || rows.length < 2) throw Error('Invalid or empty CSV');
-  const headers = rows.shift();
-  return rows.map(values => {
-    if (values.length !== headers.length) throw Error('Incorrect CSV column count');
-    return Object.fromEntries(headers.map((key, i) => [key, values[i]]));
-  });
+// Restore from the latest stored anchor. Passive tabs never write their displayed week back.
+function restoreWeek() {
+  const saved = readProgress(currentFile);
+  startDate = saved.startDate || '';
+  const datedAnchor = startDate && calendarWeekStart(new Date(startDate + 'T12:00:00'));
+  const anchor = Number.isFinite(datedAnchor) ? datedAnchor : saved.weekAnchor ?? calendarWeekStart();
+  const base = startDate ? 0 : saved.week ?? 0;
+  const elapsed = Math.max(0, Math.floor((calendarWeekStart() - anchor) / 7));
+  week = Math.min(program.weekCount - 1, base + elapsed);
+  displayedProgress = localStorage.getItem(currentFile + '-progress');
+}
+
+function syncDay() {
+  const today = new Date();
+  displayedDate = today.toDateString();
+  const scheduled = program.days.findIndex(d => d.name.includes(weekdays[today.getDay()]));
+  if (scheduled >= 0) day = scheduled;
+  if (!Number.isInteger(day) || day < 0 || day >= program.days.length) day = 0;
 }
 
 async function fetchCSV(file) {
-  const response = await fetch(file + '?v=' + Date.now());
+  const response = await fetch(file, {cache: 'no-cache'});
   if (!response.ok) throw Error('Could not load ' + file);
-  return parseCSV(await response.text());
-}
-
-function buildProgram(rows) {
-  const days = new Map();
-  let weekCount = 0;
-  for (const {day, exercise, week, sets, reps, notes} of rows) {
-    if (!day || !exercise || !/^[1-9]\d*$/.test(week) || !sets || !reps)
-      throw Error('Invalid workout row');
-    if (!days.has(day)) days.set(day, {name: day, weeks: new Map()});
-    const weeks = days.get(day).weeks;
-    const index = Number(week) - 1;
-    if (!weeks.has(index)) weeks.set(index, []);
-    weeks.get(index).push({name: exercise, sets, reps, notes});
-    weekCount = Math.max(weekCount, index + 1);
-  }
-  for (const {weeks} of days.values()) {
-    if (weeks.size !== weekCount) throw Error('Missing workout week');
-  }
-  return {days: [...days.values()], weekCount};
+  return response.text();
 }
 
 function escapeHTML(value) {
@@ -116,119 +75,190 @@ function migrateProgress(file) {
   }
 }
 
-fetchCSV('programs.csv')
-  .then(list => {
-    if (list.some(p => !p.file?.endsWith('.csv') || !p.name)) throw Error('Invalid program list');
-    programs = list;
-    programs.forEach(p => migrateProgress(p.file));
-    if (!list.some(p => p.file === currentFile)) currentFile = list[0].file;
-    pendingFile = currentFile;
-    renderProgramList();
-    loadProgram(currentFile);
-  }).catch(showError);
-
-function renderProgramList() {
-  document.getElementById('programList').innerHTML = programs.map((p, index) =>
-    `<button class="list-group-item list-group-item-action ${p.file === pendingFile ? 'list-group-item-dark' : ''}" onclick="selectProgram(programs[${index}].file)">${escapeHTML(p.name)}</button>`
+async function init() {
+  programs = readCatalog(await fetchCSV('programs.csv'));
+  programs.forEach(p => migrateProgress(p.file));
+  if (!programs.some(p => p.file === currentFile)) currentFile = programs[0].file;
+  el('programList').innerHTML = programs.map((p, index) =>
+    `<option value="${index}">${escapeHTML(p.name)}</option>`
   ).join('');
+  el('settings').disabled = false;
+  await loadProgram(currentFile);
 }
 
-function selectProgram(file) {
-  pendingFile = file;
-  renderProgramList();
+function openSettings() {
+  el('programList').value = programs.findIndex(p => p.file === currentFile);
+  selectProgram(el('programList').value);
+  el('settingsModal').showModal();
+}
+
+function selectProgram(index) {
+  pendingFile = programs[index].file;
+  initialDate = readProgress(pendingFile).startDate || '';
+  el('startDate').value = initialDate;
 }
 
 function confirmProgram() {
-  loadProgram(pendingFile);
-  bootstrap.Modal.getInstance(document.getElementById('settingsModal')).hide();
+  if (!el('startDate').reportValidity()) return;
+  const date = el('startDate').value;
+  el('settingsModal').close();
+  loadProgram(pendingFile, date === initialDate ? undefined : date);
 }
 
-function loadProgram(file) {
-  fetchCSV(file)
-    .then(buildProgram)
-    .then(data => {
-      document.getElementById('loadError').textContent = '';
-      currentFile = file;
-      localStorage.setItem('programFile', file);
-      program = data;
+async function loadProgram(file, newDate) {
+  const request = ++loadId;
+  try {
+    const data = buildProgram(parseCSV(await fetchCSV(file)));
+    if (request !== loadId) return;
+    el('loadError').textContent = '';
+    const switching = currentFile !== file;
+    const keepPreview = program && !switching && displayedProgress === localStorage.getItem(file + '-progress');
+    currentFile = file;
+    program = data;
+    localStorage.setItem('programFile', file);
+    const saved = readProgress(file);
+    if (!Number.isInteger(saved.week) || saved.week < 0 || !Number.isInteger(saved.weekAnchor)) {
+      const legacy = Number(localStorage.getItem('week'));
+      const index = Number.isInteger(saved.week) ? saved.week : legacy;
+      saveWeek(Number.isInteger(index) && index >= 0 ? Math.min(index, program.weekCount - 1) : 0);
+    } else if (saved.week >= program.weekCount) {
+      saveWeek(program.weekCount - 1, saved.startDate);
+    }
+    localStorage.removeItem('week');
+    const previousWeek = week;
+    restoreWeek();
+    if (newDate !== undefined) {
+      const selectedWeek = keepPreview ? Math.min(previousWeek, data.weekCount - 1) : week;
+      saveWeek(newDate ? 0 : selectedWeek, newDate);
       restoreWeek();
-      render();
-    }).catch(showError);
+    }
+    day = Number(localStorage.getItem(file + '-day') ?? (switching ? 0 : localStorage.getItem('day')));
+    syncDay();
+    render();
+  } catch (error) {
+    if (request === loadId) showError(error);
+  }
 }
-
-document.getElementById('settingsModal').addEventListener('show.bs.modal', () => { pendingFile = currentFile; renderProgramList(); });
 
 function change(type, delta) {
   if (!program) return;
-  syncWeek();
+  refresh();
   if (type === 'week') {
-    week = Math.max(0, Math.min(maxWeeks() - 1, week + delta));
-    weekAnchor = calendarWeekStart();
+    week = Math.max(0, Math.min(program.weekCount - 1, week + delta));
+    if (!startDate) {
+      saveWeek(week);
+      restoreWeek();
+    }
+  } else {
+    day = Math.max(0, Math.min(program.days.length - 1, day + delta));
+    localStorage.setItem(currentFile + '-day', day);
   }
-  else day = Math.max(0, Math.min((program?.days.length || 3) - 1, day + delta));
   render();
+}
+
+function exerciseKey(i) {
+  return `${currentFile}-${day}-${week}-${i}`;
 }
 
 function toggle(i, checked) {
-  // Refresh first if this checkbox belongs to a week that just ended.
-  const displayedWeek = week;
-  syncWeek();
-  if (displayedWeek !== week) { render(); return; }
-  localStorage.setItem(`${currentFile}-${day}-${week}-${i}`, checked ? '1' : '0');
-  render();
+  // Avoid recording a stale checkbox against a different session.
+  if (refresh()) return;
+  localStorage.setItem(exerciseKey(i), checked ? '1' : '0');
+  updateCompletion();
+}
+
+function updateCompletion() {
+  let total = 0;
+  let completed = 0;
+  program.days[day].weeks.get(week).forEach((e, i) => {
+    if (e.sets === '-') return;
+    const done = localStorage.getItem(exerciseKey(i)) === '1';
+    total++;
+    if (done) completed++;
+    el('check-' + i).checked = done;
+    el('row-' + i).className = done ? 'table-success' : '';
+  });
+  el('completion').textContent = total ? `${completed} / ${total} complete` : 'Rest day';
+  el('dailyProgress').hidden = !total;
+  el('dailyProgress').max = total || 1;
+  el('dailyProgress').value = completed;
 }
 
 function render() {
-  if (!program) return;
-  syncWeek();
-  const weekCount = maxWeeks();
-  const maxDays = program.days.length;
-  if (day >= maxDays) day = maxDays - 1;
-  localStorage.setItem('day', day);
+  el('workout').hidden = false;
+  el('weekText').textContent = `Week ${week + 1} / ${program.weekCount}`;
+  el('dayText').textContent = program.days[day].name;
+  el('schedule').textContent = startDate ? 'Start date · ' + startDate : '';
+  el('weekPrev').disabled = week === 0;
+  el('weekNext').disabled = week === program.weekCount - 1;
+  el('dayPrev').disabled = day === 0;
+  el('dayNext').disabled = day === program.days.length - 1;
 
-  // Nav labels
-  document.getElementById('weekText').textContent = `Week ${week + 1}`;
-  const dayName = (program.days[day]?.name || `Day ${day + 1}`).replace(/ - (Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday) /, ' - ').replace(/[()]/g, '');
-  document.getElementById('dayText').textContent = dayName;
-
-  // Disable nav buttons at boundaries
-  document.getElementById('weekPrev').disabled = week === 0;
-  document.getElementById('weekNext').disabled = week === weekCount - 1;
-  document.getElementById('dayPrev').disabled = day === 0;
-  document.getElementById('dayNext').disabled = day === maxDays - 1;
-
-  // Exercises
-  const exercises = program.days[day].weeks.get(week);
-  const rows = exercises.map((e, i) => {
-    const name = escapeHTML(e.name) + (e.notes ? '<small class="d-block text-muted">' + escapeHTML(e.notes) + '</small>' : '');
-    if (e.sets === '-') return `<tr class="rest-row"><td>${name}</td><td colspan="2">Rest</td><td></td></tr>`;
-    const s = escapeHTML(e.sets), r = escapeHTML(e.reps);
-    const key = `${currentFile}-${day}-${week}-${i}`;
-    const checked = localStorage.getItem(key) === '1';
-    return `<tr class="${checked ? 'table-success' : ''}"><td>${name}</td><td>${s}</td><td>${r}</td><td><input type="checkbox" class="form-check-input" ${checked ? 'checked' : ''} onchange="toggle(${i}, this.checked)"></td></tr>`;
+  el('exercises').innerHTML = program.days[day].weeks.get(week).map((e, i) => {
+    const name = escapeHTML(e.name) + (e.notes ? '<small>' + escapeHTML(e.notes) + '</small>' : '');
+    if (e.sets === '-') return `<tr class="rest-row"><td>${name}</td><td colspan="3">Rest</td></tr>`;
+    return `<tr id="row-${i}"><td id="exercise-${i}">${name}</td>
+      <td>${escapeHTML(e.sets)}</td><td>${escapeHTML(e.reps)}</td>
+      <td><label><input id="check-${i}" type="checkbox" aria-labelledby="done exercise-${i}"
+        onchange="toggle(${i}, this.checked)"></label></td></tr>`;
   }).join('');
-  document.getElementById('exercises').innerHTML = rows;
+  updateCompletion();
 }
 
 function confirmReset() {
-  new bootstrap.Modal(document.getElementById('confirmModal')).show();
+  el('resetName').textContent = programs.find(p => p.file === pendingFile).name;
+  el('confirmModal').showModal();
 }
 
 function resetProgress() {
   const target = pendingFile || currentFile;
-  Object.keys(localStorage).filter(k => k.startsWith(target + '-')).forEach(k => localStorage.removeItem(k));
+  const progressKey = target + '-progress';
+  Object.keys(localStorage).filter(k => k.startsWith(target + '-') && k !== progressKey)
+    .forEach(k => localStorage.removeItem(k));
+  localStorage.setItem(progressKey, JSON.stringify({week: 0, weekAnchor: calendarWeekStart(), startDate: ''}));
   if (target === currentFile) {
-    week = 0;
-    weekAnchor = calendarWeekStart();
+    restoreWeek();
+    day = 0;
+    syncDay();
+    render();
   }
-  bootstrap.Modal.getInstance(document.getElementById('confirmModal')).hide();
-  bootstrap.Modal.getInstance(document.getElementById('settingsModal')).hide();
-  render();
+  el('confirmModal').close();
+  el('settingsModal').close();
 }
 
-// Also advance when the app stays open or returns from the background.
-setInterval(() => { if (program) render(); }, 60000);
-window.addEventListener('focus', () => { if (program) render(); });
-document.addEventListener('visibilitychange', () => {
-  if (!document.hidden && program) render();
+function refresh() {
+  if (!program) return false;
+  const dateChanged = displayedDate !== new Date().toDateString();
+  if (!dateChanged && displayedProgress === localStorage.getItem(currentFile + '-progress')) return false;
+  if (dateChanged) syncDay();
+  restoreWeek();
+  render();
+  return true;
+}
+
+window.addEventListener('storage', event => {
+  if (!program || (event.key && !event.key.startsWith(currentFile + '-'))) return;
+  if (!refresh()) updateCompletion();
 });
+setInterval(refresh, 60000);
+window.addEventListener('focus', refresh);
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden) refresh();
+});
+
+init().catch(showError);
+
+if ('serviceWorker' in window.navigator) {
+  const connection = el('connection');
+  const status = () => {
+    connection.textContent = navigator.onLine ? 'Available offline' : 'Offline · Using saved workouts';
+  };
+  navigator.serviceWorker.register('./sw.js', {updateViaCache: 'none'})
+    .then(() => navigator.serviceWorker.ready)
+    .then(() => {
+      status();
+      window.addEventListener('online', status);
+      window.addEventListener('offline', status);
+    })
+    .catch(() => { connection.textContent = 'Offline access unavailable'; });
+}
