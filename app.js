@@ -94,7 +94,7 @@ function openSettings() {
 
 function selectProgram(index) {
   pendingFile = programs[index].file;
-  initialDate = readProgress(pendingFile).startDate || '';
+  initialDate = readProgress(pendingFile).startDate ?? programs[index].start ?? '';
   el('startDate').value = initialDate;
 }
 
@@ -120,7 +120,8 @@ async function loadProgram(file, newDate) {
     if (!Number.isInteger(saved.week) || saved.week < 0 || !Number.isInteger(saved.weekAnchor)) {
       const legacy = Number(localStorage.getItem('week'));
       const index = Number.isInteger(saved.week) ? saved.week : legacy;
-      saveWeek(Number.isInteger(index) && index >= 0 ? Math.min(index, program.weekCount - 1) : 0);
+      const defaultStart = programs.find(p => p.file === file)?.start || '';
+      saveWeek(Number.isInteger(index) && index >= 0 ? Math.min(index, program.weekCount - 1) : 0, defaultStart);
     } else if (saved.week >= program.weekCount) {
       saveWeek(program.weekCount - 1, saved.startDate);
     }
@@ -160,6 +161,41 @@ function exerciseKey(i) {
   return `${currentFile}-${day}-${week}-${i}`;
 }
 
+let editingKey;
+
+function updateWeights() {
+  program.days[day].weeks.get(week).forEach((exercise, i) => {
+    if (exercise.sets === '-') return;
+    const logged = localStorage.getItem(exerciseKey(i) + '-kg');
+    const button = el('kg-' + i);
+    button.textContent = logged ?? (exercise.kg || '+');
+    button.className = logged === null ? 'weight' : 'weight logged';
+    button.setAttribute('aria-label', exercise.name + (logged === null
+      ? ' planned kg ' + (exercise.kg || 'unset') : ' logged kg ' + logged));
+  });
+}
+
+function editWeight(i) {
+  if (refresh()) return;
+  const exercise = program.days[day].weeks.get(week)[i];
+  editingKey = exerciseKey(i) + '-kg';
+  el('weightTitle').textContent = exercise.name;
+  el('planned').textContent = exercise.kg === 'BW' ? 'Bodyweight' :
+    exercise.kg ? 'Suggested ' + exercise.kg + ' kg' : 'Choose a comfortable load';
+  el('weightInput').value = localStorage.getItem(editingKey) ?? '';
+  el('weightModal').showModal();
+  el('weightInput').focus();
+  el('weightInput').select();
+}
+
+function saveWeight() {
+  const value = el('weightInput').value.trim().replace(',', '.');
+  if (value) localStorage.setItem(editingKey, String(Number(value)));
+  else localStorage.removeItem(editingKey);
+  el('weightModal').close();
+  updateWeights();
+}
+
 function toggle(i, checked) {
   // Avoid recording a stale checkbox against a different session.
   if (refresh()) return;
@@ -196,12 +232,14 @@ function render() {
 
   el('exercises').innerHTML = program.days[day].weeks.get(week).map((e, i) => {
     const name = escapeHTML(e.name) + (e.notes ? '<small>' + escapeHTML(e.notes) + '</small>' : '');
-    if (e.sets === '-') return `<tr class="rest-row"><td>${name}</td><td colspan="3">Rest</td></tr>`;
+    if (e.sets === '-') return `<tr class="rest-row"><td>${name}</td><td colspan="4">Rest</td></tr>`;
     return `<tr id="row-${i}"><td id="exercise-${i}">${name}</td>
       <td>${escapeHTML(e.sets)}</td><td>${escapeHTML(e.reps)}</td>
+      <td class="weight-cell"><button id="kg-${i}" onclick="editWeight(${i})"></button></td>
       <td><label><input id="check-${i}" type="checkbox" aria-labelledby="done exercise-${i}"
         onchange="toggle(${i}, this.checked)"></label></td></tr>`;
   }).join('');
+  updateWeights();
   updateCompletion();
 }
 
@@ -238,7 +276,10 @@ function refresh() {
 
 window.addEventListener('storage', event => {
   if (!program || (event.key && !event.key.startsWith(currentFile + '-'))) return;
-  if (!refresh()) updateCompletion();
+  if (!refresh()) {
+    updateCompletion();
+    updateWeights();
+  }
 });
 setInterval(refresh, 60000);
 window.addEventListener('focus', refresh);

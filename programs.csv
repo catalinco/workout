@@ -1,14 +1,15 @@
-file,name
-programs/iaido-tango2-3day.csv,Iaido & Tango 3-Day
-programs/4days.csv,4-Day Program
-programs/iaido-comp-peak-4week.csv,Iaido Competition Peak 4-Week
-programs/basic-3day.csv,Basic 3-Day
-programs/strength-3day.csv,Strength 3-Day
-programs/powerbuilding-3day.csv,Powerbuilding 3-Day — 12 Weeks (Back / Chest / Glutes)
-programs/4days-original.csv,4-Day Bodybuilding (original)
-programs/2026-iaido-tango.csv,Iaido & Tango 4-Day
-programs/2026-iaido-tango2.csv,Iaido & Tango 4-Day v2
-programs/2026-iaido-comp-peak-v2.csv,Iaido Competition Peak 4-Week v2
-programs/2025.csv,2025 Full Body 3-Day
-programs/iaido-peak-june.csv,Iaido Peak — June 2026
-programs/2026-4days-december.csv,2026-4days-december
+file,name,start
+programs/iaido-tango2-3day.csv,Iaido & Tango 3-Day,
+programs/4days.csv,4-Day Program,
+programs/iaido-comp-peak-4week.csv,Iaido Competition Peak 4-Week,
+programs/basic-3day.csv,Basic 3-Day,
+programs/strength-3day.csv,Strength 3-Day,
+programs/powerbuilding-3day.csv,Powerbuilding 3-Day — 12 Weeks (Back / Chest / Glutes),
+programs/4days-original.csv,4-Day Bodybuilding (original),
+programs/2026-iaido-tango.csv,Iaido & Tango 4-Day,
+programs/2026-iaido-tango2.csv,Iaido & Tango 4-Day v2,
+programs/2026-iaido-comp-peak-v2.csv,Iaido Competition Peak 4-Week v2,
+programs/2025.csv,2025 Full Body 3-Day,
+programs/iaido-peak-june.csv,Iaido Peak — June 2026,
+programs/2026-4days-december.csv,2026-4days-december,
+programs/2027-road-to-450.csv,2027 — Road to 450 kg,2027-01-11

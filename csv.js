@@ -29,14 +29,14 @@ function parseCSV(text) {
 function buildProgram(rows) {
   const days = new Map();
   let weekCount = 0;
-  for (const {day, exercise, week, sets, reps, notes} of rows) {
+  for (const {day, exercise, week, sets, reps, notes, kg = ''} of rows) {
     if (!day || !exercise || !/^[1-9]\d*$/.test(week) || !sets || !reps)
       throw Error('Invalid workout row');
     if (!days.has(day)) days.set(day, {name: day, weeks: new Map()});
     const weeks = days.get(day).weeks;
     const index = Number(week) - 1;
     if (!weeks.has(index)) weeks.set(index, []);
-    weeks.get(index).push({name: exercise, sets, reps, notes});
+    weeks.get(index).push({name: exercise, sets, reps, notes, kg});
     weekCount = Math.max(weekCount, index + 1);
   }
   for (const {weeks} of days.values()) {

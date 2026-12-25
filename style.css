@@ -98,3 +98,19 @@ dialog p { color: #435b68; font-size: .9rem; }
   input[type=checkbox] { width: 28px; height: 28px; }
   footer { margin-top: 10px; }
 }
+
+th:nth-child(4) { width: 68px; }
+.weight-cell { padding: 0; }
+.weight { min-height: 42px; width: 100%; padding: 0; border: 0; background: #edf3f7; font-size: .95rem; }
+.weight.logged { color: #00634f; background: #c5f1df; text-decoration: underline; }
+details { margin: .8rem .25rem; font-size: .9rem; color: #416271; }
+summary { cursor: pointer; padding: .5rem 0; }
+@media (max-width: 479px) {
+  th:nth-child(2) { width: 38px; }
+  th:nth-child(3) { width: 48px; }
+  th:nth-child(4) { width: 56px; }
+  th:last-child { width: 48px; }
+  th, td { padding-inline: 2px; }
+  td:first-child { padding-left: 8px; }
+  .weight { font-size: .875rem; }
+}

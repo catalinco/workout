@@ -27,7 +27,7 @@ async function openApp(date, saved = {}, workoutCSV = workout) {
     fetch: async url => ({ ok: true, text: async () => url.startsWith('programs.csv')
       ? `file,name\n${file},A\n${otherFile},B` : workoutCSV }),
     document: {
-      getElementById: id => elements[id] ||= { addEventListener() {}, close() {}, reportValidity: () => true },
+      getElementById: id => elements[id] ||= { addEventListener() {}, setAttribute() {}, showModal() {}, focus() {}, select() {}, close() {}, reportValidity: () => true },
       addEventListener: (event, callback) => { listeners[event] = callback; }
     },
     window: { navigator: {}, addEventListener: (event, callback) => { listeners[event] = callback; } },
@@ -214,4 +214,17 @@ test('daily progress excludes rest rows and all-rest sessions', async () => {
   app.run("change('day', -1)");
   assert.equal(app.elements.dailyProgress.value, 1);
   assert.equal(app.elements.dailyProgress.hidden, false);
+});
+
+test('logged kilograms override only one session and reset restores the plan', async () => {
+  const csv = fs.readFileSync(require('node:path').join(__dirname, '../programs/2026-4days-december.csv'), 'utf8');
+  const app = await openApp('2026-12-21T12:00:00', {}, csv);
+  assert.equal(app.elements['kg-1'].textContent, '110');
+  app.run("editWeight(1); el('weightInput').value = '112,5'; saveWeight()");
+  app.run("change('week', 1)");
+  assert.equal(app.elements['kg-1'].textContent, '110');
+  app.run("change('week', -1)");
+  assert.equal(app.elements['kg-1'].textContent, '112.5');
+  app.run('resetProgress()');
+  assert.equal(app.elements['kg-1'].textContent, '110');
 });

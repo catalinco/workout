@@ -2,7 +2,7 @@ importScripts('csv.js');
 
 const scope = self.registration.scope;
 const prefix = 'workout-' + scope + '-';
-const version = prefix + '1';
+const version = prefix + '2';
 const shell = ['index.html', 'style.css', 'csv.js', 'app.js'];
 const url = file => new URL(file, scope).href;
 
