@@ -344,11 +344,14 @@ Friday - Bench,Bench Press,15,1,1,Smooth single. Leave 2 reps. Reduce if slow.,9
 Friday - Bench,Bench Press back-off,15,1,2,,72.5
 Friday - Bench,Paused Squat,15,1,2,Pause 2 seconds. Keep light for Tango.,75
 Monday - Squat,Back Extensions,16,1,10,Easy warm-up. Ramp up the main lift separately.,BW
-Monday - Squat,Low-Bar Squat opener,16,1,1,Only if warm-ups are smooth. Use safeties or spotters.,140
-Monday - Squat,Low-Bar Squat test,16,1,1,Only after an easy opener. If still fast take small steps toward 160 kg. Stop on a grind.,155
+Monday - Squat,Low-Bar Squat opener,16,1,1,Only after smooth warm-ups. Use safeties or spotters.,145
+Monday - Squat,Low-Bar Squat second attempt,16,1,1,Rest 4–6 min. Proceed only after an easy opener.,155
+Monday - Squat,Low-Bar Squat target,16,1,1,Optional. Rest 4–6 min. Skip if the second attempt was slow or form slipped.,160
 Wednesday - Deadlift,Back Extensions,16,1,10,Easy warm-up. Ramp up the main lift separately.,BW
-Wednesday - Deadlift,Conventional Deadlift opener,16,1,1,Only if warm-ups are smooth. Use safeties or spotters.,150
-Wednesday - Deadlift,Conventional Deadlift test,16,1,1,Only after an easy opener. If still fast take small steps toward 185 kg. Stop on a grind.,170
+Wednesday - Deadlift,Conventional Deadlift opener,16,1,1,Only after smooth warm-ups.,157.5
+Wednesday - Deadlift,Conventional Deadlift second attempt,16,1,1,Rest 4–6 min. Proceed only after an easy opener.,175
+Wednesday - Deadlift,Conventional Deadlift target,16,1,1,Optional. Rest 4–6 min. Skip if the second attempt was slow or form slipped.,185
 Friday - Bench,Back Extensions,16,1,10,Easy warm-up. Ramp up the main lift separately.,BW
-Friday - Bench,Bench Press opener,16,1,1,Only if warm-ups are smooth. Use safeties or spotters.,90
-Friday - Bench,Bench Press test,16,1,1,Only after an easy opener. If still fast take small steps toward 105 kg. Stop on a grind.,100
+Friday - Bench,Bench Press opener,16,1,1,Only after smooth warm-ups. Use safeties or spotters.,92.5
+Friday - Bench,Bench Press second attempt,16,1,1,Rest 4–6 min. Proceed only after an easy opener.,100
+Friday - Bench,Bench Press target,16,1,1,Optional. Rest 4–6 min. Skip if the second attempt was slow or form slipped.,105
