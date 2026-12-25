@@ -38,6 +38,7 @@ button:active:enabled { background: #d5efea; color: #153848; }
 .nav button { min-height: 40px; font: 1.8rem/1 sans-serif; padding: 0; }
 #weekText { color: #416271; font-size: 1rem; }
 #schedule, footer { text-align: center; color: #486474; font-size: .875rem; }
+#schedule:not(:empty) { margin-top: .75rem; }
 .progress { margin: 1rem 0 .75rem; font-size: .9rem; font-weight: 600; color: #006e5c; }
 progress { flex: 1; min-width: 0; height: .75rem; accent-color: #007b68; }
 table {
