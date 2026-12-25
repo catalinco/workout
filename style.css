@@ -39,8 +39,9 @@ button:active:enabled { background: #d5efea; color: #153848; }
 #weekText { color: #416271; font-size: 1rem; }
 #schedule, footer { text-align: center; color: #486474; font-size: .875rem; }
 #schedule:not(:empty) { margin-top: .75rem; }
-.progress { margin: 1rem 0 .75rem; font-size: .9rem; font-weight: 600; color: #006e5c; }
-progress { flex: 1; min-width: 0; height: .75rem; accent-color: #007b68; }
+.day-summary { min-width: 0; line-height: 1.25; }
+.progress { justify-content: center; gap: .5rem; margin: 2px auto 0; max-width: 18rem; font-size: .8rem; font-weight: 600; color: #006e5c; }
+progress { flex: 1; min-width: 0; width: 0; height: .85rem; accent-color: #007b68; }
 table {
   background: white;
   border-spacing: 0;
@@ -86,8 +87,6 @@ dialog p { color: #435b68; font-size: .9rem; }
   header, .nav { margin-bottom: 6px; }
   .nav { font-size: 1.125rem; }
   #weekText { font-size: 1.0625rem; }
-  .progress { margin: 10px 2px; }
-  progress { height: 1rem; }
   th { padding-block: 9px; }
   th:nth-child(2) { width: 44px; }
   th:nth-child(3) { width: 19%; }

@@ -23,12 +23,14 @@
     <section aria-label="Workout" id="workout" hidden>
       <div class="nav">
         <button id="dayPrev" aria-label="Previous day" onclick="change('day',-1)">‹</button>
-        <strong id="dayText" aria-live="polite"></strong>
+        <div class="day-summary">
+          <strong id="dayText" aria-live="polite"></strong>
+          <div class="progress">
+            <span id="completion" role="status"></span>
+            <progress id="dailyProgress" aria-label="Daily completion" max="1" value="0"></progress>
+          </div>
+        </div>
         <button id="dayNext" aria-label="Next day" onclick="change('day',1)">›</button>
-      </div>
-      <div class="progress">
-        <span id="completion" role="status"></span>
-        <progress id="dailyProgress" aria-label="Daily completion" max="1" value="0"></progress>
       </div>
       <table aria-label="Daily exercises">
         <thead><tr><th>Exercise</th><th>Sets</th><th>Reps</th><th>kg</th><th id="done">Done</th></tr></thead>
