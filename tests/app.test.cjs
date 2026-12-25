@@ -207,7 +207,7 @@ test('daily progress excludes rest rows and all-rest sessions', async () => {
     'Tuesday,Press,1,-,-'
   ].join('\n'));
   app.run('toggle(0, true)');
-  assert.equal(app.elements.completion.textContent, '1 / 1 complete');
+  assert.equal(app.elements.completion.textContent, '100%');
   app.run("change('day', 1)");
   assert.equal(app.elements.completion.textContent, 'Rest day');
   assert.equal(app.elements.dailyProgress.hidden, true);

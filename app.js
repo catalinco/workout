@@ -214,7 +214,7 @@ function updateCompletion() {
     el('check-' + i).checked = done;
     el('row-' + i).className = done ? 'table-success' : '';
   });
-  el('completion').textContent = total ? `${completed} / ${total} complete` : 'Rest day';
+  el('completion').textContent = total ? `${Math.round(100 * completed / total)}%` : 'Rest day';
   el('dailyProgress').hidden = !total;
   el('dailyProgress').max = total || 1;
   el('dailyProgress').value = completed;
