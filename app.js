@@ -163,6 +163,23 @@ function exerciseKey(i) {
 
 let editingKey;
 
+// Match the catalog's straight-bar lifts, including test attempts and back-off sets.
+const barbellLifts = new Set([
+  'squat', 'back squat', 'light back squat', 'front squat', 'low bar squat',
+  'volume squat', 'pause squat', 'paused squat', 'deadlift', 'conv deadlift',
+  'conventional deadlift', 'paused deadlift', 'low deficit deadlift', 'speed deadlift',
+  'romanian deadlift', 'rdl', 'block pull', 'ohp', 'standing bb ohp', 'overhead press',
+  'push press', 'pushpress', 'bb row', 'barbell row', 'rows', 'bench', 'bench press',
+  'volume bench', 'incline bench', 'incline bench press', 'close grip bench'
+]);
+
+function plateLoad(name, kg) {
+  const lift = name.toLowerCase().replace(/ (back-off|opener|second attempt|target)$/, '').replaceAll('-', ' ');
+  const total = Number(kg);
+  if (!barbellLifts.has(lift) || !Number.isFinite(total) || total < 20) return '';
+  return String(Math.round((total - 20) * 100) / 200);
+}
+
 function updateWeights() {
   program.days[day].weeks.get(week).forEach((exercise, i) => {
     if (exercise.sets === '-') return;
@@ -170,8 +187,11 @@ function updateWeights() {
     const button = el('kg-' + i);
     button.textContent = logged ?? (exercise.kg || '+');
     button.className = logged === null ? 'weight' : 'weight logged';
+    const side = plateLoad(exercise.name, button.textContent);
+    button.setAttribute('data-side', side);
     button.setAttribute('aria-label', exercise.name + (logged === null
-      ? ' planned kg ' + (exercise.kg || 'unset') : ' logged kg ' + logged));
+      ? ' planned kg ' + (exercise.kg || 'unset') : ' logged kg ' + logged)
+      + (side ? ', ' + side + ' kg per side' : ''));
   });
 }
 

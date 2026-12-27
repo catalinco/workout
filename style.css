@@ -103,6 +103,15 @@ th:nth-child(4) { width: 68px; }
 .weight-cell { padding: 0; }
 .weight { min-height: 42px; width: 100%; padding: 0; border: 0; background: #edf3f7; font-size: .95rem; }
 .weight.logged { color: #00634f; background: #c5f1df; text-decoration: underline; }
+.weight[data-side]:not([data-side=""]) { position: relative; padding-bottom: 10px; }
+.weight::after {
+  content: attr(data-side);
+  position: absolute;
+  right: 4px;
+  bottom: 3px;
+  font: 500 10px/1 system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+}
 details { margin: .8rem .25rem; font-size: .9rem; color: #416271; }
 summary { cursor: pointer; padding: .5rem 0; }
 @media (max-width: 479px) {
