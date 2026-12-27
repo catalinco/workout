@@ -101,14 +101,13 @@ dialog p { color: #435b68; font-size: .9rem; }
 
 th:nth-child(4) { width: 68px; }
 .weight-cell { padding: 0; }
-.weight { min-height: 42px; width: 100%; padding: 0; border: 0; background: #edf3f7; font-size: .95rem; }
+.weight { position: relative; min-height: 42px; width: 100%; padding: 0; border: 0; background: #edf3f7; font-size: .95rem; }
 .weight.logged { color: #00634f; background: #c5f1df; text-decoration: underline; }
-.weight[data-side]:not([data-side=""]) { position: relative; padding-bottom: 10px; }
 .weight::after {
   content: attr(data-side);
   position: absolute;
   right: 4px;
-  bottom: 3px;
+  bottom: 2px;
   font: 500 10px/1 system-ui, sans-serif;
   font-variant-numeric: tabular-nums;
 }
